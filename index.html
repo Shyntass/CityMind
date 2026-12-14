@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CityMind 4.0 — AI Smart City Almaty</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<section class="auth-shell" id="auth">
+  <div class="auth-visual">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <strong>CityMind 4.0</strong>
+        <small>AI SMART CITY ALMATY</small>
+      </div>
+    </div>
+    <div class="visual-copy">
+      <div class="kicker" data-i18n="auth_kicker">УМНЫЙ ГОРОД · ИИ-ПЛАТФОРМА АЛМАТЫ</div>
+      <h1 data-i18n="auth_hero_title">Давайте сделаем Алматы лучше.</h1>
+      <p data-i18n="auth_hero_sub">Единая интеллектуальная платформа городских обращений Алматы: интерактивная карта проблем, живая аналитика, подача заявок с фото и кабинет городских служб.</p>
+    </div>
+    <div class="visual-points">
+      <div class="visual-point"><b>01</b><span data-i18n="auth_pt1">Карта и аналитика</span></div>
+      <div class="visual-point"><b>02</b><span data-i18n="auth_pt2">Обращения с фото</span></div>
+      <div class="visual-point"><b>03</b><span data-i18n="auth_pt3">Кабинет служб</span></div>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-box">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="kz">ҚАЗ</button>
+      </div>
+
+      <div class="brand auth-brand-mobile">
+        <div class="logo">C</div>
+        <div>
+          <strong style="color:#17243a">CityMind 4.0</strong>
+          <small style="color:#8492a7">SMART CITY ALMATY</small>
+        </div>
+      </div>
+
+      <h2 id="auth-title">Добро пожаловать!</h2>
+      <p class="sub" id="auth-sub">Войдите в аккаунт или создайте новый, чтобы работать с платформой CityMind.</p>
+
+      <div class="tabs">
+        <button type="button" class="active" id="login-tab">Вход</button>
+        <button type="button" id="register-tab">Регистрация</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="field hidden" id="name-field">
+          <label for="auth-name">Ваше имя</label>
+          <input id="auth-name" placeholder="Например, Дархан">
+        </div>
+        <div class="field">
+          <label for="auth-email">Электронная почта</label>
+          <input id="auth-email" type="email" placeholder="name@example.com" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Пароль</label>
+          <input id="auth-password" type="password" placeholder="Введите пароль" minlength="4" required>
+        </div>
+        <div id="auth-err" class="auth-err hidden" role="alert"></div>
+        <button type="submit" class="primary" id="auth-submit">Войти в CityMind</button>
+      </form>
+
+      <div class="demo-notice">
+        <b>Тестовые аккаунты</b><br>
+        Житель 1: <b>resident1@citymind.kz</b> / <b>CityMind2026</b><br>
+        Житель 2: <b>resident2@citymind.kz</b> / <b>CityMind2026</b><br>
+        Сотрудник: <b>akimat@citymind.kz</b> / <b>CityMind2026</b>
+      </div>
+
+      <div class="demo-actions">
+        <button type="button" class="secondary-btn" id="demo-resident">Войти как житель</button>
+        <button type="button" class="secondary-btn" id="demo-gov">Войти как сотрудник</button>
+      </div>
+      <button type="button" class="secondary-btn public-btn" id="public-map">Просмотр карты и аналитики без входа (Гость)</button>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<div class="app hidden" id="dashboard">
+  <aside class="sidebar">
+    <div class="brand side-brand">
+      <div class="logo">C</div>
+      <div>
+        <strong>CityMind 4.0</strong>
+        <small>SMART ALMATY</small>
+      </div>
+    </div>
+
+    <div class="nav-label" data-i18n="nav_label">РАЗДЕЛЫ ПЛАТФОРМЫ</div>
+    <nav class="nav" id="main-nav"></nav>
+
+    <div class="side-bottom">
+      <div class="ai-badge-side" id="side-ai-status">● Проверка AI API…</div>
+      <div>Алматы · Казахстан</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow" id="page-eyebrow">SMART CITY OPERATIONS</div>
+        <h1 id="page-title">Главная панель</h1>
+      </div>
+      <div class="user-actions">
+        <div class="lang-switch compact">
+          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="kz">ҚАЗ</button>
+        </div>
+        <div class="user-pill" id="user-pill" role="button" tabindex="0" title="Профиль и настройки">
+          <span class="avatar" id="avatar">U</span>
+          <span>
+            <b id="user-name">Пользователь</b><br>
+            <small id="user-role">Житель Алматы</small>
+          </span>
+        </div>
+        <button type="button" class="logout" id="logout">Выйти ↗</button>
+      </div>
+    </header>
+
+    <!-- 1. ГЛАВНАЯ ПАНЕЛЬ (ИНТЕРАКТИВНАЯ КАРТА + АНАЛИТИКА НЕПОСРЕДСТВЕННО ЗДЕСЬ) -->
+    <section class="page on" id="page-overview">
+      <div class="welcome">
+        <div class="welcome-inner">
+          <div>
+            <h2 data-i18n="welcome_title">Интеллектуальный мониторинг городской среды Алматы</h2>
+          </div>
+          <div class="welcome-btns hidden" id="welcome-btns">
+            <button type="button" class="welcome-action hidden" id="welcome-submit-btn" data-go="submit-report" data-i18n="welcome_submit_btn">Подать обращение</button>
+            <button type="button" class="welcome-action hidden" id="welcome-staff-btn" data-go="staff-cabinet" data-i18n="welcome_staff_btn">Кабинет сотрудника</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" id="overview-kpis">
+        <div class="card kpi-card">
+          <div class="stat-label">Всего обращений</div>
+          <div class="stat-num" id="kpi-total">0</div>
+          <div class="stat-hint">В базе данных CityMind</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="stat-label">Выполнено</div>
+          <div class="stat-num green" id="kpi-resolved">0</div>
+          <div class="stat-hint" id="kpi-resolved-share">0% от общего числа</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="stat-label">Принято в работу</div>
+          <div class="stat-num blue" id="kpi-progress">0</div>
+          <div class="stat-hint" id="kpi-progress-share">0% в активной обработке</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="stat-label">Срочных открытых</div>
+          <div class="stat-num red" id="kpi-urgent">0</div>
+          <div class="stat-hint">Высокая и критическая срочность</div>
+        </div>
+      </div>
+
+      <!-- БЛОК 1 НА ГЛАВНОЙ: ИНТЕРАКТИВНАЯ КАРТА + AI-АНАЛИЗ РАЙОНА -->
+      <div class="dashboard-block" id="overview-map-anchor">
+        <div class="block-header">
+          <div>
+            <h2>Интерактивная карта Алматы</h2>
+            <p class="muted-copy">Просматривайте зарегистрированные проблемы на карте OpenStreetMap, фильтруйте и изучайте состояние районов</p>
+          </div>
+          <button type="button" class="secondary-btn" data-scroll="overview-analytics-anchor">Перейти к аналитике ↓</button>
+        </div>
+
+        <div class="map-workspace">
+          <div class="card map-main-card">
+            <div class="section-head">
+              <div>
+                <h3>Карта городских проблем</h3>
+                <p>Цвет маркера — категория, обводка и размер — срочность · нажмите на маркер для деталей</p>
+              </div>
+              <div class="map-mode-btns">
+                <button type="button" class="filter active" id="mode-markers-btn">Маркеры</button>
+                <button type="button" class="filter" id="mode-heat-btn">Тепловая карта</button>
+                <button type="button" class="secondary-btn" id="add-from-map-btn">＋ Добавить обращение с карты</button>
+              </div>
+            </div>
+
+            <div class="map-controls-bar">
+              <div class="map-search">
+                <input id="map-search-input" type="search" placeholder="Поиск улицы, района или адреса в Алматы…">
+                <button type="button" class="secondary-btn" id="map-search-btn">Найти</button>
+              </div>
+              <div class="map-selects">
+                <select id="filter-category" aria-label="Фильтр по категории"></select>
+                <select id="filter-urgency" aria-label="Фильтр по срочности"></select>
+                <select id="filter-status" aria-label="Фильтр по статусу"></select>
+                <select id="filter-district" aria-label="Перейти к району"></select>
+              </div>
+            </div>
+
+            <div id="main-map" class="main-map" role="application" aria-label="Интерактивная карта Алматы"></div>
+            <div id="map-status-line" class="muted-copy" style="margin-top:8px">Показано обращений: 0</div>
+
+            <div class="legend" id="map-legend"></div>
+          </div>
+
+          <div class="card district-ai-panel">
+            <div class="ai-kicker dark">✦ AI-АНАЛИЗ ГОРОДСКОЙ СРЕДЫ</div>
+            <h3>Анализ района</h3>
+            <p class="muted-copy">Выберите район Алматы или область на карте — ИИ сформирует отчёт строго на основе данных базы CityMind.</p>
+
+            <div class="field">
+              <label for="ai-district-select">Район Алматы</label>
+              <select id="ai-district-select"></select>
+            </div>
+
+            <div class="area-pick-box">
+              <button type="button" class="secondary-btn" id="pick-area-btn">⌖ Выбрать область на карте</button>
+              <select id="area-radius-select" title="Радиус области">
+                <option value="1">Радиус 1 км</option>
+                <option value="2" selected>Радиус 2 км</option>
+                <option value="3.5">Радиус 3.5 км</option>
+                <option value="5">Радиус 5 км</option>
+              </select>
+            </div>
+            <small class="field-help" id="area-mode-hint">Сейчас выбран анализ по административному району.</small>
+
+            <button type="button" class="primary-btn" id="run-district-ai-btn" style="margin-top:10px">Запустить AI-анализ района →</button>
+
+            <div id="district-ai-loading" class="ai-loading hidden">
+              <span class="spinner"></span> Собираем статистику по территории и формируем AI-отчёт…
+            </div>
+            <div id="district-ai-error" class="error-banner hidden"></div>
+            <div id="district-ai-output" class="district-report hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- БЛОК 2 НА ГЛАВНОЙ: АНАЛИТИКА -->
+      <div class="dashboard-block" id="overview-analytics-anchor">
+        <div class="block-header">
+          <div>
+            <h2>Аналитика города</h2>
+            <p class="muted-copy">Актуальные графики и показатели, автоматически обновляемые из базы данных</p>
+          </div>
+          <button type="button" class="secondary-btn" data-scroll="overview-map-anchor">К карте ↑</button>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="section-head"><div><h3>Проблемы по категориям</h3><p>Реальное распределение из базы данных</p></div></div>
+            <div class="chart-box tall"><canvas id="chart-categories"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><div><h3>Распределение по срочности</h3><p>Низкий, средний, высокий, критический</p></div></div>
+            <div class="chart-box tall"><canvas id="chart-urgency"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><div><h3>Динамика обращений по датам</h3><p>Количество зарегистрированных заявок по дням</p></div></div>
+            <div class="chart-box"><canvas id="chart-dates"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><div><h3>Районы с наибольшим числом проблем</h3><p>Рейтинг районов Алматы по числу обращений</p></div></div>
+            <div class="chart-box"><canvas id="chart-districts"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ПОСЛЕДНИЕ ОБРАЩЕНИЯ НА ГЛАВНОЙ -->
+      <div class="dashboard-block">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Последние обращения в системе</h3>
+              <p>Живой поток заявок из базы данных CityMind</p>
+            </div>
+          </div>
+          <div id="overview-recent" class="recent-list">Загрузка…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ПОДАТЬ ОБРАЩЕНИЕ (ТОЛЬКО ДЛЯ ЖИТЕЛЕЙ) -->
+    <section class="page" id="page-submit-report">
+      <div class="steps" id="flow-steps">
+        <span class="on">1. Фото и детали</span>
+        <span>2. AI-помощник (по желанию)</span>
+        <span>3. Точка на карте</span>
+        <span>4. Отправка в БД</span>
+      </div>
+
+      <div class="photo-ai-grid">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Подать обращение</h3>
+              <p>Опишите проблему, прикрепите одну или несколько фотографий и укажите место на карте Алматы</p>
+            </div>
+          </div>
+
+          <form id="report-form" class="form-grid">
+            <div>
+              <label class="form-label" for="rep-title">Заголовок обращения *</label>
+              <input id="rep-title" placeholder="Например: Глубокая яма на проезжей части по ул. Сатпаева" required minlength="3" maxlength="160">
+            </div>
+
+            <div class="two-cols">
+              <div>
+                <label class="form-label" for="rep-category">Категория проблемы *</label>
+                <select id="rep-category" required></select>
+              </div>
+              <div>
+                <label class="form-label" for="rep-urgency">Уровень срочности *</label>
+                <select id="rep-urgency" required></select>
+              </div>
+            </div>
+
+            <div class="two-cols">
+              <div>
+                <label class="form-label" for="rep-district">Район Алматы *</label>
+                <select id="rep-district" required></select>
+              </div>
+              <div>
+                <label class="form-label" for="rep-place">Адрес или ориентир *</label>
+                <div class="inline-input-btn">
+                  <input id="rep-place" placeholder="Например: пр. Абая, 45" required minlength="3">
+                  <button type="button" class="secondary-btn" id="geocode-place-btn">Найти</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label" for="rep-description">Подробное описание проблемы *</label>
+              <textarea id="rep-description" placeholder="Подробно опишите ситуацию, масштаб проблемы и чем она мешает жителям (минимум 10 символов)…" required minlength="10"></textarea>
+            </div>
+
+            <div>
+              <label class="form-label">Местоположение на интерактивной карте</label>
+              <div id="picker-map" class="picker-map"></div>
+              <small class="field-help" id="picker-coords-label">Нажмите на карту для выбора точной точки или воспользуйтесь кнопкой «Найти».</small>
+            </div>
+
+            <button type="submit" class="primary-btn" id="submit-report-btn">Отправить обращение</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Фотографии и AI-анализ</h3>
+              <p>Прикрепите от 1 до 5 фотографий (JPG, PNG, WEBP, до 5 МБ каждая)</p>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="upload-zone">
+            <label class="upload-label" for="photo-input">
+              <strong>Прикрепить фотографии с устройства</strong>
+              <span>Можно выбрать несколько файлов сразу (до 5 фото)</span>
+            </label>
+            <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple>
+          </div>
+
+          <div id="photos-gallery-preview" class="photos-preview-grid hidden"></div>
+
+          <div class="ai-btn-row">
+            <button type="button" class="secondary-btn" id="analyze-photo-btn">✦ Проанализировать фото через AI</button>
+            <button type="button" class="secondary-btn hidden" id="reanalyze-photo-btn">↻ Повторный анализ</button>
+          </div>
+
+          <div id="photo-ai-loading" class="ai-loading hidden">
+            <span class="spinner"></span> ИИ анализирует изображение и предлагает категорию, срочность и описание…
+          </div>
+          <div id="photo-ai-error" class="error-banner hidden"></div>
+          <div id="photo-ai-result" class="ai-result-card hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. КАБИНЕТ СОТРУДНИКА (ТОЛЬКО ДЛЯ СОТРУДНИКОВ) -->
+    <section class="page" id="page-staff-cabinet">
+      <div class="card gov-banner">
+        <div>
+          <div class="ai-kicker">CITYMIND STAFF WORKSPACE</div>
+          <h2>Кабинет сотрудника городских служб</h2>
+          <p>Просматривайте все поступившие обращения, изучайте прикреплённые фотографии, добавляйте комментарии и управляйте статусами выполнения.</p>
+        </div>
+        <button type="button" class="welcome-action" id="export-csv-btn">Экспорт CSV ↓</button>
+      </div>
+
+      <div class="stats five-cols" id="staff-kpis">
+        <div class="card kpi-card"><div class="stat-label">Новое</div><div class="stat-num red" id="st-new">0</div></div>
+        <div class="card kpi-card"><div class="stat-label">На рассмотрении</div><div class="stat-num amber" id="st-review">0</div></div>
+        <div class="card kpi-card"><div class="stat-label">Принято в работу</div><div class="stat-num blue" id="st-progress">0</div></div>
+        <div class="card kpi-card"><div class="stat-label">Выполнено</div><div class="stat-num green" id="st-done">0</div></div>
+        <div class="card kpi-card"><div class="stat-label">Отклонено</div><div class="stat-num" id="st-rejected">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>Все поступившие обращения</h3>
+            <p>Нажмите на любое обращение, чтобы открыть карточку, просмотреть фото в полном качестве и обновить статус</p>
+          </div>
+          <div class="inline-controls">
+            <input id="staff-search-input" class="report-filter" type="search" placeholder="Поиск по заголовку, адресу, ID…">
+            <select id="staff-status-filter" class="report-filter"></select>
+            <select id="staff-urgency-filter" class="report-filter"></select>
+          </div>
+        </div>
+        <div id="staff-reports-list">Загрузка…</div>
+      </div>
+    </section>
+
+    <!-- 4. МОИ ОБРАЩЕНИЯ (ТОЛЬКО ДЛЯ ЖИТЕЛЕЙ) -->
+    <section class="page" id="page-my-reports">
+      <div class="card" id="my-reports-card">
+        <div class="section-head">
+          <div>
+            <h3>Мои обращения</h3>
+            <p>Отслеживайте статусы ваших обращений, комментарии сотрудников и прикреплённые фотографии</p>
+          </div>
+          <div class="inline-controls">
+            <select id="my-status-filter" class="report-filter"></select>
+            <button type="button" class="secondary-btn" data-go="submit-report">＋ Подать обращение</button>
+          </div>
+        </div>
+        <div id="my-reports-list">Загрузка…</div>
+      </div>
+    </section>
+
+    <!-- 5. AI-АССИСТЕНТ -->
+    <section class="page" id="page-assistant">
+      <div class="assistant-shell card">
+        <div class="assistant-head">
+          <div>
+            <h3>✦ Интеллектуальный AI-ассистент CityMind</h3>
+            <p>Использует реальные данные базы CityMind в Алматы · поддерживает русский и казахский языки</p>
+          </div>
+          <div class="assistant-head-actions">
+            <button type="button" class="secondary-btn hidden" id="explain-last-photo-btn">Объяснить последний фотоанализ</button>
+            <button type="button" class="secondary-btn" id="clear-chat-btn">Очистить историю</button>
+          </div>
+        </div>
+
+        <div class="chat-quick-bar" id="chat-quick-bar">
+          <button type="button" data-quick="Какие проблемы чаще встречаются в Алматы?">Какие проблемы чаще встречаются в Алматы?</button>
+          <button type="button" data-quick="Проанализируй городскую экологию">Проанализируй городскую экологию</button>
+          <button type="button" data-quick="Как улучшить инфраструктуру района?">Как улучшить инфраструктуру района?</button>
+          <button type="button" data-quick="Какие проблемы требуют срочного решения?">Какие проблемы требуют срочного решения?</button>
+        </div>
+
+        <div class="chat-feed" id="chat-feed"></div>
+
+        <div id="chat-typing" class="chat-typing hidden">
+          <span class="spinner"></span> ИИ генерирует ответ на основе данных CityMind…
+        </div>
+        <div id="chat-error" class="error-banner hidden"></div>
+
+        <form id="assistant-form" class="assistant-input-row">
+          <input id="assistant-input" placeholder="Задайте вопрос на русском или казахском языке (Enter для отправки)…" autocomplete="off">
+          <button type="submit" class="primary-btn" id="assistant-send-btn">Отправить ➤</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. НАСТРОЙКИ -->
+    <section class="page" id="page-settings">
+      <div class="settings-grid">
+        <div class="card">
+          <div class="section-head"><div><h3>Профиль и интерфейс</h3><p>Настройка имени пользователя и языка интерфейса</p></div></div>
+          <div class="field">
+            <label for="set-name">Имя пользователя</label>
+            <div class="inline-input-btn">
+              <input id="set-name" placeholder="Ваше имя">
+              <button type="button" class="primary-btn" id="save-profile-btn">Сохранить</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Язык платформы (RU / ҚАЗ)</label>
+            <div class="lang-switch left">
+              <button type="button" class="lang-btn active" data-lang="ru">Русский</button>
+              <button type="button" class="lang-btn" data-lang="kz">Қазақша</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set-default-district">Район Алматы по умолчанию</label>
+            <select id="set-default-district"></select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Подключение AI API (Переменные окружения)</h3>
+              <p>Ключи хранятся только на сервере в файле <code>.env</code> и никогда не передаются в браузер</p>
+            </div>
+          </div>
+          <div id="ai-config-box" class="ai-config-box">Проверка конфигурации…</div>
+          <button type="button" class="secondary-btn" id="test-ai-btn" style="margin-top:10px">Проверить подключение к AI API</button>
+          <div id="ai-test-result" class="muted-copy" style="margin-top:8px"></div>
+          <div class="env-guide">
+            <b>Как настроить API-ключ:</b>
+            <ol>
+              <li>Скопируйте <code>.env.example</code> в <code>.env</code> в корне проекта.</li>
+              <li>Укажите <code>GEMINI_API_KEY=...</code> (или <code>AI_PROVIDER=openai</code> и <code>OPENAI_API_KEY=...</code>).</li>
+              <li>Перезапустите <code>python server.py</code> и нажмите кнопку проверки выше.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mnav" id="mobile-nav"></nav>
+</div>
+
+<!-- MODAL: ПОДРОБНАЯ КАРТОЧКА ОБРАЩЕНИЯ ДЛЯ СОТРУДНИКА -->
+<div class="modal-backdrop hidden" id="staff-report-modal" role="dialog" aria-modal="true" aria-labelledby="modal-report-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="modal-report-id">CM-000000</div>
+        <h2 id="modal-report-title">Детали обращения</h2>
+      </div>
+      <button type="button" class="modal-close" id="close-staff-modal" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="modal-badges" class="ai-meta-badges"></div>
+
+      <div class="modal-meta-grid">
+        <div><span>Заявитель:</span> <b id="modal-author"></b></div>
+        <div><span>Дата и время:</span> <b id="modal-date"></b></div>
+        <div><span>Район и адрес:</span> <b id="modal-place"></b></div>
+        <div><span>Координаты:</span> <b id="modal-coords"></b></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Описание проблемы</h4>
+        <p id="modal-description"></p>
+      </div>
+
+      <div class="modal-section" id="modal-photos-section">
+        <h4>Прикреплённые фотографии (нажмите для увеличения)</h4>
+        <div id="modal-photos-grid" class="modal-photos-grid"></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Обработка обращения</h4>
+        <div class="quick-status-row" id="quick-status-row">
+          <button type="button" class="secondary-btn" data-quick-status="Принято в работу">Принять в работу</button>
+          <button type="button" class="secondary-btn" data-quick-status="На рассмотрении">На рассмотрении</button>
+          <button type="button" class="secondary-btn success-btn" data-quick-status="Выполнено">Отметить выполненным</button>
+          <button type="button" class="secondary-btn danger-btn" data-quick-status="Отклонено">Отклонить</button>
+        </div>
+
+        <div class="field">
+          <label for="modal-status-select">Статус обращения</label>
+          <select id="modal-status-select"></select>
+        </div>
+
+        <div class="field hidden" id="modal-rejection-field">
+          <label for="modal-rejection-reason">Причина отклонения *</label>
+          <textarea id="modal-rejection-reason" placeholder="Укажите причину отклонения обращения (обязательно при статусе «Отклонено»)…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="modal-comment-input">Комментарий сотрудника</label>
+          <textarea id="modal-comment-input" placeholder="Добавьте комментарий по ходу работ или ответ жителю…"></textarea>
+        </div>
+
+        <div id="modal-error" class="error-banner hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="primary-btn" id="modal-save-status-btn">Сохранить статус и комментарий</button>
+          <button type="button" class="secondary-btn" id="modal-add-comment-btn">Добавить только комментарий</button>
+        </div>
+      </div>
+
+      <div class="modal-section two-cols">
+        <div>
+          <h4>Комментарии сотрудников</h4>
+          <div id="modal-comments-list" class="comments-list"></div>
+        </div>
+        <div>
+          <h4>История статусов</h4>
+          <div id="modal-history-list" class="comments-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX: УВЕЛИЧЕНИЕ И ПРОСМОТР ФОТОГРАФИЙ -->
+<div class="lightbox hidden" id="photo-lightbox" role="dialog" aria-modal="true">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Закрыть">×</button>
+  <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Предыдущее фото">‹</button>
+  <div class="lightbox-stage">
+    <img id="lightbox-img" alt="Просмотр фотографии в полном размере">
+    <div class="lightbox-bar">
+      <span id="lightbox-counter">1 / 1</span>
+      <button type="button" class="secondary-btn" id="lightbox-zoom-btn">Увеличить (2x)</button>
+    </div>
+  </div>
+  <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Следующее фото">›</button>
+</div>
+
+<!-- AUTH PROMPT MODAL FOR GUESTS -->
+<div class="modal-backdrop hidden" id="auth-prompt-modal" role="dialog" aria-modal="true">
+  <div class="modal-card small">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">ТРЕБУЕТСЯ АВТОРИЗАЦИЯ</div>
+        <h2>Доступ ограничен для гостя</h2>
+      </div>
+      <button type="button" class="modal-close" id="close-auth-prompt" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="auth-prompt-text" class="muted-copy">Подача обращений, загрузка фотографий и работа со статусами доступны только после входа в аккаунт.</p>
+      <div class="modal-actions" style="margin-top:14px">
+        <button type="button" class="primary-btn" id="auth-prompt-login-btn">Войти или зарегистрироваться</button>
+        <button type="button" class="secondary-btn" id="auth-prompt-cancel-btn">Остаться на карте</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
